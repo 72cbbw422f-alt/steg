@@ -1,0 +1,124 @@
+import SwiftUI
+import WidgetKit
+
+private struct StegHomeEntry: TimelineEntry {
+    let date: Date
+    let steps: Int
+    let goal: Int
+}
+
+private struct StegHomeProvider: TimelineProvider {
+    private let defaults = UserDefaults(suiteName: "group.se.steg.shared")
+
+    func placeholder(in context: Context) -> StegHomeEntry {
+        StegHomeEntry(date: .now, steps: 6_420, goal: 10_000)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (StegHomeEntry) -> Void) {
+        completion(makeEntry())
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<StegHomeEntry>) -> Void) {
+        let entry = makeEntry()
+        let next = Calendar.current.date(byAdding: .minute, value: 20, to: .now) ?? .now.addingTimeInterval(1_200)
+        completion(Timeline(entries: [entry], policy: .after(next)))
+    }
+
+    private func makeEntry() -> StegHomeEntry {
+        let savedDate = defaults?.object(forKey: "cachedStepsUpdatedAt") as? Date
+        let isToday = savedDate.map { Calendar.current.isDateInToday($0) } ?? false
+        let steps = isToday ? (defaults?.integer(forKey: "cachedTodaySteps") ?? 0) : 0
+        let goal = max(defaults?.integer(forKey: "dailyStepGoal") ?? 10_000, 1)
+        return StegHomeEntry(date: .now, steps: steps, goal: goal)
+    }
+}
+
+private struct StegHomeWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: StegHomeEntry
+
+    private var progress: Double {
+        min(Double(entry.steps) / Double(max(entry.goal, 1)), 1)
+    }
+
+    var body: some View {
+        switch family {
+        case .systemSmall:
+            VStack(alignment: .leading, spacing: 8) {
+                Label("STEG IDAG", systemImage: "figure.walk")
+                    .font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Text(entry.steps.formatted())
+                    .font(.system(size: 32, weight: .bold, design: .rounded).monospacedDigit())
+                    .minimumScaleFactor(0.65).lineLimit(1)
+                ProgressView(value: progress).tint(.orange)
+                Text("\(Int(progress * 100))% av målet")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            .padding()
+            .containerBackground(Color(red: 0.035, green: 0.055, blue: 0.085), for: .widget)
+        case .systemMedium:
+            HStack(spacing: 18) {
+                ZStack {
+                    Circle().stroke(.white.opacity(0.12), lineWidth: 9)
+                    Circle().trim(from: 0, to: progress)
+                        .stroke(.orange, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Image(systemName: "figure.walk").font(.title2).foregroundStyle(.orange)
+                }
+                .frame(width: 76, height: 76)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("STEG IDAG").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(.secondary)
+                    Text(entry.steps.formatted())
+                        .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                    Text("\(max(entry.goal - entry.steps, 0).formatted()) steg kvar")
+                        .font(.caption).foregroundStyle(.secondary)
+                    ProgressView(value: progress).tint(.orange)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding()
+            .containerBackground(Color(red: 0.035, green: 0.055, blue: 0.085), for: .widget)
+        case .accessoryCircular:
+            Gauge(value: progress) {
+                Image(systemName: "figure.walk")
+            } currentValueLabel: {
+                Text(entry.steps.formatted(.number.notation(.compactName)))
+                    .font(.system(.caption2, design: .rounded).weight(.bold))
+            }
+            .gaugeStyle(.accessoryCircular)
+            .tint(.orange)
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(entry.steps.formatted()) steg").font(.headline)
+                ProgressView(value: progress).tint(.orange)
+                Text("\(Int(progress * 100))% av \(entry.goal.formatted())")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        case .accessoryInline:
+            Label("\(entry.steps.formatted()) steg", systemImage: "figure.walk")
+        default:
+            Text(entry.steps.formatted())
+        }
+    }
+}
+
+struct StegHomeWidget: Widget {
+    let kind = "StegHomeWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: StegHomeProvider()) { entry in
+            StegHomeWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Steg")
+        .description("Dagens steg och framsteg mot ditt mål.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+@main
+struct StegHomeWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        StegHomeWidget()
+    }
+}
