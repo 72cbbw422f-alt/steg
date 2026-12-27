@@ -17,6 +17,8 @@ targets:
     dependencies:
       - target: StegWatch
         embed: true
+      - target: StegHomeWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: se.steg.ios
@@ -52,3 +54,17 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: Config/StegComplications.entitlements
+
+  StegHomeWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/iOSWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: se.steg.ios.widgets
+        INFOPLIST_KEY_CFBundleDisplayName: Steg Widgets
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        GENERATE_INFOPLIST_FILE: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Config/StegWidgets.entitlements
