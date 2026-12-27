@@ -52,7 +52,7 @@ struct WatchStepView: View {
                         .animation(.easeInOut(duration: 0.6), value: progress)
 
                     VStack(spacing: 4) {
-                        Text("STEG IDAG")
+                        Text("TODAY'S STEPS")
                             .font(.system(size: 9, weight: .bold, design: .rounded))
                             .tracking(1.6)
                             .foregroundStyle(.secondary)
@@ -63,12 +63,12 @@ struct WatchStepView: View {
                             .lineLimit(1)
                             .contentTransition(.numericText())
 
-                        Text("STEG")
+                        Text("STEPS")
                             .font(.system(size: 9, weight: .semibold))
                             .tracking(1.3)
                             .foregroundStyle(StegWatchPalette.accent)
 
-                        Text(remainingSteps == 0 ? "MÅL UPPNÅTT" : "\(remainingSteps.formatted()) KVAR")
+                        Text(remainingSteps == 0 ? "GOAL REACHED" : "\(remainingSteps.formatted()) LEFT")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
                             .padding(.top, 2)
