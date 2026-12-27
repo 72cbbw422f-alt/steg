@@ -1,10 +1,10 @@
 import SwiftUI
 
 private enum StegWatchPalette {
-    static let background = Color(red: 0.035, green: 0.055, blue: 0.085)
+    static let background = Color(red: 0.008, green: 0.025, blue: 0.055)
     static let ringTrack = Color.white.opacity(0.13)
-    static let accent = Color(red: 0.20, green: 0.72, blue: 0.91)
-    static let accentSecondary = Color(red: 0.24, green: 0.43, blue: 0.94)
+    static let accent = Color(red: 0.04, green: 0.78, blue: 0.98)
+    static let accentSecondary = Color(red: 0.02, green: 0.38, blue: 0.78)
 }
 
 @main
