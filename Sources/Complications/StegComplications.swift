@@ -60,17 +60,17 @@ private struct StegComplicationView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     Image(systemName: "figure.walk").foregroundStyle(Color(red: 0.04, green: 0.78, blue: 0.98))
-                    Text("STEG IDAG").font(.system(.caption2, weight: .bold)).tracking(1)
+                    Text("TODAY'S STEPS").font(.system(.caption2, weight: .bold)).tracking(1)
                 }
                 Text(entry.steps.formatted()).font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
                 ProgressView(value: progress).tint(Color(red: 0.04, green: 0.78, blue: 0.98))
-                Text("\(Int(progress * 100))% av \(entry.goal.formatted())")
+                Text("\(Int(progress * 100))% of \(entry.goal.formatted())")
                     .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
             }
             .padding(.vertical, 2)
             .containerBackground(.fill, for: .widget)
         case .accessoryInline:
-            Label("\(entry.steps.formatted()) steg", systemImage: "figure.walk")
+            Label("\(entry.steps.formatted()) steps", systemImage: "figure.walk")
         default:
             Text(entry.steps.formatted())
         }
@@ -85,7 +85,7 @@ struct StegComplication: Widget {
             StegComplicationView(entry: entry)
         }
         .configurationDisplayName("Steg")
-        .description("Dagens steg och framsteg mot ditt mål.")
+        .description("Today's step count and progress toward your daily goal.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
