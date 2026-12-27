@@ -23,7 +23,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: se.steg.ios
         INFOPLIST_KEY_CFBundleDisplayName: Steg
-        INFOPLIST_KEY_NSHealthShareUsageDescription: Steg läser dina steg från Apple Hälsa för att visa dagens stegräkning.
+        INFOPLIST_KEY_NSHealthShareUsageDescription: STEG reads your step count from Apple Health to display today's total.
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Config/Steg.entitlements
   StegWatch:
@@ -38,7 +38,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: se.steg.ios.watchkitapp
         INFOPLIST_KEY_CFBundleDisplayName: Steg
-        INFOPLIST_KEY_NSHealthShareUsageDescription: Steg läser dina steg från Apple Hälsa för att visa dagens stegräkning.
+        INFOPLIST_KEY_NSHealthShareUsageDescription: STEG reads your step count from Apple Health to display today's total.
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Config/StegWatch.entitlements
   StegComplications:
