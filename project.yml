@@ -27,6 +27,8 @@ targets:
     sources:
       - path: Sources/Shared
       - path: Sources/Watch
+    dependencies:
+      - target: StegComplications
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: se.steg.watchkitapp
@@ -34,3 +36,16 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: Steg läser dina steg från Apple Hälsa för att visa dagens stegräkning.
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Config/StegWatch.entitlements
+  StegComplications:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: Sources/Complications
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: se.steg.watchkitapp.complications
+        INFOPLIST_KEY_CFBundleDisplayName: Steg Complications
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        GENERATE_INFOPLIST_FILE: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Config/StegComplications.entitlements
