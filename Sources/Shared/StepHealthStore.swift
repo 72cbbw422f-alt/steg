@@ -3,6 +3,12 @@ import Combine
 import HealthKit
 import WidgetKit
 
+struct DailyStepCount: Identifiable {
+    let date: Date
+    let steps: Int
+    var id: Date { date }
+}
+
 @MainActor
 final class StepHealthStore: ObservableObject {
     static let sharedDefaults = UserDefaults(suiteName: "group.se.steg.shared")!
@@ -10,6 +16,7 @@ final class StepHealthStore: ObservableObject {
     @Published private(set) var todaySteps: Int = 0
     @Published private(set) var isAvailable = HKHealthStore.isHealthDataAvailable()
     @Published private(set) var lastUpdated: Date?
+    @Published private(set) var weekSteps: [DailyStepCount] = []
 
     private let healthStore = HKHealthStore()
     private let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
@@ -20,6 +27,7 @@ final class StepHealthStore: ObservableObject {
         do {
             try await healthStore.requestAuthorization(toShare: [], read: [stepType])
             await refreshToday()
+            refreshWeek()
         } catch {
             // HealthKit intentionally does not disclose whether read access was denied.
         }
@@ -35,6 +43,39 @@ final class StepHealthStore: ObservableObject {
             }
         }
         observerQuery = query
+        healthStore.execute(query)
+    }
+
+    func refreshWeek() {
+        guard isAvailable else { return }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard let start = calendar.date(byAdding: .day, value: -6, to: today) else { return }
+        let predicate = HKQuery.predicateForSamples(
+            withStart: start,
+            end: Date(),
+            options: .strictStartDate
+        )
+        var interval = DateComponents()
+        interval.day = 1
+        let query = HKStatisticsCollectionQuery(
+            quantityType: stepType,
+            quantitySamplePredicate: predicate,
+            options: .cumulativeSum,
+            anchorDate: start,
+            intervalComponents: interval
+        )
+        query.initialResultsHandler = { [weak self] _, collection, _ in
+            guard let collection else { return }
+            var values: [DailyStepCount] = []
+            collection.enumerateStatistics(from: start, to: Date()) { statistics, _ in
+                let count = Int((statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0).rounded())
+                values.append(DailyStepCount(date: statistics.startDate, steps: count))
+            }
+            Task { @MainActor [weak self] in
+                self?.weekSteps = values
+            }
+        }
         healthStore.execute(query)
     }
 
