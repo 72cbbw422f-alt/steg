@@ -106,6 +106,7 @@ final class StepHealthStore: ObservableObject {
                 Self.sharedDefaults.set(count, forKey: "cachedTodaySteps")
                 Self.sharedDefaults.set(Date(), forKey: "cachedStepsUpdatedAt")
                 WidgetCenter.shared.reloadAllTimelines()
+                self.refreshWeek()
                 completion?()
             }
         }
