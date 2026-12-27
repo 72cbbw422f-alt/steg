@@ -7,6 +7,7 @@ struct StegApp: App {
 }
 
 struct StepDashboardView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var steps = StepHealthStore()
     @AppStorage("dailyStepGoal", store: StepHealthStore.sharedDefaults) private var dailyGoal = 10_000
     private var progress: Double { min(Double(steps.todaySteps) / Double(max(dailyGoal, 1)), 1) }
@@ -37,6 +38,11 @@ struct StepDashboardView: View {
                         }.frame(width: 230, height: 230)
                         Text("\(max(dailyGoal - steps.todaySteps, 0).formatted()) steps left")
                             .font(.headline).foregroundStyle(.white.opacity(0.8))
+                        Text(steps.lastUpdated.map {
+                            "Last checked at \($0.formatted(date: .omitted, time: .shortened))"
+                        } ?? "Checking Apple Health…")
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.45))
                     }.padding(.vertical, 18)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
@@ -89,6 +95,36 @@ struct StepDashboardView: View {
                     }
                 }.padding(22)
             }
-        }.preferredColorScheme(.dark).task { steps.startObservingSteps(); await steps.refreshToday(); steps.refreshWeek() }
+        }
+        .preferredColorScheme(.dark)
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+
+            steps.startObservingSteps()
+            steps.refreshToday()
+            steps.refreshWeek()
+
+            // Keep the displayed total aligned with the user's local calendar day,
+            // even if the app remains open across midnight.
+            while !Task.isCancelled {
+                let now = Date()
+                let nextDay = Calendar.current.date(
+                    byAdding: .day,
+                    value: 1,
+                    to: Calendar.current.startOfDay(for: now)
+                ) ?? now.addingTimeInterval(86_400)
+                let delay = max(nextDay.timeIntervalSinceNow + 5, 1)
+
+                do {
+                    try await Task.sleep(for: .seconds(delay))
+                } catch {
+                    break
+                }
+
+                guard !Task.isCancelled else { break }
+                steps.refreshToday()
+                steps.refreshWeek()
+            }
+        }
     }
 }
