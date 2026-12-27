@@ -47,7 +47,7 @@ struct StepDashboardView: View {
                         Slider(value: Binding(
                             get: { Double(dailyGoal) },
                             set: { dailyGoal = Int($0) }
-                        ), in: 2_000...20_000, step: 500).tint(.orange)
+                        ), in: 2_000...20_000, step: 500).tint(Color(red: 0.04, green: 0.78, blue: 0.98))
                     }.padding(18).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22))
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
