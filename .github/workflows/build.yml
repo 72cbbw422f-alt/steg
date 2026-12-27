@@ -23,6 +23,8 @@ jobs:
         run: xcodebuild -list -project Steg.xcodeproj
       - name: Build iPhone app with embedded Watch app
         run: xcodebuild -project Steg.xcodeproj -scheme Steg -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+      - name: Build iPhone Home Screen and Lock Screen widgets
+        run: xcodebuild -project Steg.xcodeproj -scheme StegHomeWidgets -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
       - name: Build Watch app and complication extension
         run: xcodebuild -project Steg.xcodeproj -scheme StegWatch -sdk watchsimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
       - name: Build complication extension scheme
