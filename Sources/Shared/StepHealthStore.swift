@@ -26,7 +26,7 @@ final class StepHealthStore: ObservableObject {
         guard isAvailable else { return }
         do {
             try await healthStore.requestAuthorization(toShare: [], read: [stepType])
-            await refreshToday()
+            refreshToday()
             refreshWeek()
         } catch {
             // HealthKit intentionally does not disclose whether read access was denied.
@@ -65,8 +65,8 @@ final class StepHealthStore: ObservableObject {
             anchorDate: start,
             intervalComponents: interval
         )
-        query.initialResultsHandler = { [weak self] _, collection, _ in
-            guard let collection else { return }
+        query.initialResultsHandler = { [weak self] _, collection, error in
+            guard error == nil, let collection else { return }
             var values: [DailyStepCount] = []
             collection.enumerateStatistics(from: start, to: Date()) { statistics, _ in
                 let count = Int((statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0).rounded())
@@ -94,17 +94,22 @@ final class StepHealthStore: ObservableObject {
             quantityType: stepType,
             quantitySamplePredicate: predicate,
             options: .cumulativeSum
-        ) { [weak self] _, statistics, _ in
-            let count = Int((statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0).rounded())
+        ) { [weak self] _, statistics, error in
             Task { @MainActor in
                 guard let self else {
                     completion?()
                     return
                 }
+                guard error == nil else {
+                    completion?()
+                    return
+                }
+                let count = Int((statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0).rounded())
+                let updatedAt = Date()
                 self.todaySteps = count
-                self.lastUpdated = Date()
+                self.lastUpdated = updatedAt
                 Self.sharedDefaults.set(count, forKey: "cachedTodaySteps")
-                Self.sharedDefaults.set(Date(), forKey: "cachedStepsUpdatedAt")
+                Self.sharedDefaults.set(updatedAt, forKey: "cachedStepsUpdatedAt")
                 WidgetCenter.shared.reloadAllTimelines()
                 self.refreshWeek()
                 completion?()
