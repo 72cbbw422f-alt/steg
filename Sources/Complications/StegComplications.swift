@@ -54,16 +54,16 @@ private struct StegComplicationView: View {
                         .font(.system(.caption2, design: .rounded).weight(.bold))
                 }
                 .gaugeStyle(.accessoryCircular)
-                .tint(.orange)
+                .tint(Color(red: 0.20, green: 0.72, blue: 0.91))
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
-                    Image(systemName: "figure.walk").foregroundStyle(.orange)
+                    Image(systemName: "figure.walk").foregroundStyle(Color(red: 0.20, green: 0.72, blue: 0.91))
                     Text("STEG IDAG").font(.system(.caption2, weight: .bold)).tracking(1)
                 }
                 Text(entry.steps.formatted()).font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
-                ProgressView(value: progress).tint(.orange)
+                ProgressView(value: progress).tint(Color(red: 0.20, green: 0.72, blue: 0.91))
                 Text("\(Int(progress * 100))% av \(entry.goal.formatted())")
                     .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
             }
