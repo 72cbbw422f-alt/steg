@@ -29,6 +29,6 @@ struct WatchStepView: View {
                 .font(.caption2).foregroundStyle(.secondary)
             Button("Uppdatera") { Task { await steps.refreshToday() } }.tint(.orange)
         }
-        .task { await steps.requestAccess(); await steps.refreshToday() }
+        .task { await steps.requestAccess(); steps.startObservingSteps() }
     }
 }
