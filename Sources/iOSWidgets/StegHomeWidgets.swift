@@ -51,20 +51,20 @@ private struct StegHomeWidgetView: View {
                 Text(entry.steps.formatted())
                     .font(.system(size: 32, weight: .bold, design: .rounded).monospacedDigit())
                     .minimumScaleFactor(0.65).lineLimit(1)
-                ProgressView(value: progress).tint(.orange)
+                ProgressView(value: progress).tint(Color(red: 0.04, green: 0.78, blue: 0.98))
                 Text("\(Int(progress * 100))% av målet")
                     .font(.caption2).foregroundStyle(.secondary)
             }
             .padding()
-            .containerBackground(Color(red: 0.035, green: 0.055, blue: 0.085), for: .widget)
+            .containerBackground(Color(red: 0.008, green: 0.025, blue: 0.055), for: .widget)
         case .systemMedium:
             HStack(spacing: 18) {
                 ZStack {
                     Circle().stroke(.white.opacity(0.12), lineWidth: 9)
                     Circle().trim(from: 0, to: progress)
-                        .stroke(.orange, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        .stroke(LinearGradient(colors: [Color(red: 0.04, green: 0.78, blue: 0.98), Color(red: 0.02, green: 0.38, blue: 0.78)], startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: 9, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    Image(systemName: "figure.walk").font(.title2).foregroundStyle(.orange)
+                    Image(systemName: "figure.walk").font(.title2).foregroundStyle(Color(red: 0.04, green: 0.78, blue: 0.98))
                 }
                 .frame(width: 76, height: 76)
                 VStack(alignment: .leading, spacing: 6) {
@@ -73,12 +73,12 @@ private struct StegHomeWidgetView: View {
                         .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
                     Text("\(max(entry.goal - entry.steps, 0).formatted()) steg kvar")
                         .font(.caption).foregroundStyle(.secondary)
-                    ProgressView(value: progress).tint(.orange)
+                    ProgressView(value: progress).tint(Color(red: 0.04, green: 0.78, blue: 0.98))
                 }
                 Spacer(minLength: 0)
             }
             .padding()
-            .containerBackground(Color(red: 0.035, green: 0.055, blue: 0.085), for: .widget)
+            .containerBackground(Color(red: 0.008, green: 0.025, blue: 0.055), for: .widget)
         case .accessoryCircular:
             Gauge(value: progress) {
                 Image(systemName: "figure.walk")
@@ -87,11 +87,11 @@ private struct StegHomeWidgetView: View {
                     .font(.system(.caption2, design: .rounded).weight(.bold))
             }
             .gaugeStyle(.accessoryCircular)
-            .tint(.orange)
+            .tint(Color(red: 0.04, green: 0.78, blue: 0.98))
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(entry.steps.formatted()) steg").font(.headline)
-                ProgressView(value: progress).tint(.orange)
+                ProgressView(value: progress).tint(Color(red: 0.04, green: 0.78, blue: 0.98))
                 Text("\(Int(progress * 100))% av \(entry.goal.formatted())")
                     .font(.caption2).foregroundStyle(.secondary)
             }
