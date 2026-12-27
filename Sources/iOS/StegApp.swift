@@ -63,8 +63,8 @@ struct StepDashboardView: View {
                         } else {
                             Chart(steps.weekSteps) { day in
                                 BarMark(
-                                    x: .value("Dag", day.date, unit: .day),
-                                    y: .value("Steg", day.steps)
+                                    x: .value("Day", day.date, unit: .day),
+                                    y: .value("Steps", day.steps)
                                 )
                                 .foregroundStyle(Color(red: 0.04, green: 0.78, blue: 0.98).gradient)
                                 .cornerRadius(5)
