@@ -13,19 +13,19 @@ struct StepDashboardView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.035, green: 0.055, blue: 0.085).ignoresSafeArea()
+            Color(red: 0.008, green: 0.025, blue: 0.055).ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 28) {
                     HStack {
                         Text("STEG").font(.system(size: 18, weight: .bold, design: .rounded)).tracking(3)
                         Spacer()
-                        Image(systemName: "figure.walk").foregroundStyle(Color.orange)
+                        Image(systemName: "figure.walk").foregroundStyle(Color(red: 0.04, green: 0.78, blue: 0.98))
                     }.foregroundStyle(.white)
                     VStack(spacing: 12) {
                         ZStack {
                             Circle().stroke(.white.opacity(0.09), lineWidth: 13)
                             Circle().trim(from: 0, to: progress)
-                                .stroke(AngularGradient(colors: [.orange, Color(red: 1, green: 0.78, blue: 0.35)], center: .center), style: StrokeStyle(lineWidth: 13, lineCap: .round))
+                                .stroke(AngularGradient(colors: [Color(red: 0.04, green: 0.78, blue: 0.98), Color(red: 0.02, green: 0.38, blue: 0.78)], center: .center), style: StrokeStyle(lineWidth: 13, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                             VStack(spacing: 4) {
                                 Text(steps.todaySteps.formatted())
@@ -66,7 +66,7 @@ struct StepDashboardView: View {
                                     x: .value("Dag", day.date, unit: .day),
                                     y: .value("Steg", day.steps)
                                 )
-                                .foregroundStyle(Color.orange.gradient)
+                                .foregroundStyle(Color(red: 0.04, green: 0.78, blue: 0.98).gradient)
                                 .cornerRadius(5)
                             }
                             .chartXAxis {
@@ -84,7 +84,7 @@ struct StepDashboardView: View {
                     Button { Task { await steps.requestAccess() } } label: {
                         Label("Anslut Apple Hälsa", systemImage: "heart.text.square")
                             .font(.headline).frame(maxWidth: .infinity).padding()
-                            .background(Color.orange, in: RoundedRectangle(cornerRadius: 18))
+                            .background(Color(red: 0.04, green: 0.78, blue: 0.98), in: RoundedRectangle(cornerRadius: 18))
                             .foregroundStyle(.black)
                     }
                 }.padding(22)
