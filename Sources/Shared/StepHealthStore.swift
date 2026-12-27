@@ -26,7 +26,7 @@ final class StepHealthStore: ObservableObject {
         guard isAvailable else { return }
         do {
             try await healthStore.requestAuthorization(toShare: [], read: [stepType])
-            await refreshToday()
+            refreshToday()
             refreshWeek()
         } catch {
             // HealthKit intentionally does not disclose whether read access was denied.
