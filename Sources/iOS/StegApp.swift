@@ -89,6 +89,6 @@ struct StepDashboardView: View {
                     }
                 }.padding(22)
             }
-        }.preferredColorScheme(.dark).task { await steps.refreshToday(); steps.refreshWeek() }
+        }.preferredColorScheme(.dark).task { steps.startObservingSteps(); await steps.refreshToday(); steps.refreshWeek() }
     }
 }
