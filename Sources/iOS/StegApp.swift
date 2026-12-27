@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 @main
 struct StegApp: App {
@@ -48,6 +49,38 @@ struct StepDashboardView: View {
                             set: { dailyGoal = Int($0) }
                         ), in: 2_000...20_000, step: 500).tint(.orange)
                     }.padding(18).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22))
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Text("SENASTE 7 DAGAR").font(.caption.weight(.bold)).tracking(1.5)
+                            Spacer()
+                            Text("\(steps.weekSteps.reduce(0) { $0 + $1.steps }.formatted()) steg")
+                                .font(.caption).foregroundStyle(.white.opacity(0.65))
+                        }
+                        if steps.weekSteps.isEmpty {
+                            Text("Din veckohistorik visas här när Apple Hälsa har anslutits.")
+                                .font(.subheadline).foregroundStyle(.white.opacity(0.55))
+                                .frame(maxWidth: .infinity, minHeight: 110, alignment: .center)
+                        } else {
+                            Chart(steps.weekSteps) { day in
+                                BarMark(
+                                    x: .value("Dag", day.date, unit: .day),
+                                    y: .value("Steg", day.steps)
+                                )
+                                .foregroundStyle(Color.orange.gradient)
+                                .cornerRadius(5)
+                            }
+                            .chartXAxis {
+                                AxisMarks(values: .stride(by: .day)) { value in
+                                    AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
+                                        .foregroundStyle(.white.opacity(0.6))
+                                }
+                            }
+                            .chartYAxis(.hidden)
+                            .frame(height: 130)
+                        }
+                    }
+                    .padding(18)
+                    .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22))
                     Button { Task { await steps.requestAccess() } } label: {
                         Label("Anslut Apple Hälsa", systemImage: "heart.text.square")
                             .font(.headline).frame(maxWidth: .infinity).padding()
@@ -56,6 +89,6 @@ struct StepDashboardView: View {
                     }
                 }.padding(22)
             }
-        }.preferredColorScheme(.dark).task { await steps.refreshToday() }
+        }.preferredColorScheme(.dark).task { await steps.refreshToday(); steps.refreshWeek() }
     }
 }
