@@ -1,34 +1,87 @@
 import SwiftUI
 
+private enum StegWatchPalette {
+    static let background = Color(red: 0.035, green: 0.055, blue: 0.085)
+    static let ringTrack = Color.white.opacity(0.13)
+    static let accent = Color(red: 0.20, green: 0.72, blue: 0.91)
+    static let accentSecondary = Color(red: 0.24, green: 0.43, blue: 0.94)
+}
+
 @main
 struct StegWatchApp: App {
-    var body: some Scene { WindowGroup { WatchStepView() } }
+    var body: some Scene {
+        WindowGroup { WatchStepView() }
+    }
 }
 
 struct WatchStepView: View {
     @StateObject private var steps = StepHealthStore()
     @AppStorage("dailyStepGoal", store: StepHealthStore.sharedDefaults) private var dailyGoal = 10_000
-    private var progress: Double { min(Double(steps.todaySteps) / Double(max(dailyGoal, 1)), 1) }
+
+    private var progress: Double {
+        min(Double(steps.todaySteps) / Double(max(dailyGoal, 1)), 1)
+    }
+
+    private var remainingSteps: Int {
+        max(dailyGoal - steps.todaySteps, 0)
+    }
 
     var body: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                Circle().stroke(.white.opacity(0.12), lineWidth: 9)
-                Circle().trim(from: 0, to: progress)
-                    .stroke(.orange, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                VStack(spacing: 2) {
-                    Text(steps.todaySteps.formatted())
-                        .font(.system(size: 27, weight: .bold, design: .rounded).monospacedDigit())
-                        .minimumScaleFactor(0.65).lineLimit(1)
-                    Text("STEG").font(.system(size: 9, weight: .bold))
-                        .tracking(1.5).foregroundStyle(.secondary)
+        ZStack {
+            StegWatchPalette.background.ignoresSafeArea()
+
+            GeometryReader { geometry in
+                let diameter = min(geometry.size.width, geometry.size.height) - 12
+
+                ZStack {
+                    Circle()
+                        .stroke(StegWatchPalette.ringTrack, lineWidth: 10)
+
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(
+                            AngularGradient(
+                                colors: [StegWatchPalette.accent, StegWatchPalette.accentSecondary],
+                                center: .center,
+                                startAngle: .degrees(-90),
+                                endAngle: .degrees(270)
+                            ),
+                            style: StrokeStyle(lineWidth: 10, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeInOut(duration: 0.6), value: progress)
+
+                    VStack(spacing: 4) {
+                        Text("STEG IDAG")
+                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .tracking(1.6)
+                            .foregroundStyle(.secondary)
+
+                        Text(steps.todaySteps.formatted())
+                            .font(.system(size: 29, weight: .bold, design: .rounded).monospacedDigit())
+                            .minimumScaleFactor(0.65)
+                            .lineLimit(1)
+                            .contentTransition(.numericText())
+
+                        Text("STEG")
+                            .font(.system(size: 9, weight: .semibold))
+                            .tracking(1.3)
+                            .foregroundStyle(StegWatchPalette.accent)
+
+                        Text(remainingSteps == 0 ? "MÅL UPPNÅTT" : "\(remainingSteps.formatted()) KVAR")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 2)
+                    }
+                    .padding(22)
                 }
-            }.frame(width: 112, height: 112)
-            Text("\(Int(progress * 100))% av dagsmålet")
-                .font(.caption2).foregroundStyle(.secondary)
-            Button("Uppdatera") { Task { await steps.refreshToday() } }.tint(.orange)
+                .frame(width: diameter, height: diameter)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
-        .task { await steps.requestAccess(); steps.startObservingSteps() }
+        .task {
+            await steps.requestAccess()
+            steps.startObservingSteps()
+        }
     }
 }
