@@ -31,5 +31,3 @@ jobs:
         run: xcodebuild -project Steg.xcodeproj -scheme StegHomeWidgets -destination "generic/platform=iOS Simulator" -configuration Debug CODE_SIGNING_ALLOWED=NO build
       - name: Build Watch app and complication extension
         run: xcodebuild -project Steg.xcodeproj -scheme StegWatch -destination "generic/platform=watchOS Simulator" -configuration Debug CODE_SIGNING_ALLOWED=NO build
-      - name: Build Watch complication extension target
-        run: xcodebuild -project Steg.xcodeproj -scheme StegComplications -destination "generic/platform=watchOS Simulator" -configuration Debug CODE_SIGNING_ALLOWED=NO build
