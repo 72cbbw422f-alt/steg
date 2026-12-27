@@ -31,16 +31,16 @@ struct StepDashboardView: View {
                                 Text(steps.todaySteps.formatted())
                                     .font(.system(size: 43, weight: .bold, design: .rounded).monospacedDigit())
                                     .contentTransition(.numericText())
-                                Text("STEG IDAG").font(.caption.weight(.semibold))
+                                Text("TODAY'S STEPS").font(.caption.weight(.semibold))
                                     .tracking(2).foregroundStyle(.white.opacity(0.55))
                             }.foregroundStyle(.white)
                         }.frame(width: 230, height: 230)
-                        Text("\(max(dailyGoal - steps.todaySteps, 0).formatted()) steg kvar")
+                        Text("\(max(dailyGoal - steps.todaySteps, 0).formatted()) steps left")
                             .font(.headline).foregroundStyle(.white.opacity(0.8))
                     }.padding(.vertical, 18)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text("DAGLIGT MÅL").font(.caption.weight(.bold)).tracking(1.5)
+                            Text("DAILY GOAL").font(.caption.weight(.bold)).tracking(1.5)
                             Spacer()
                             Text(dailyGoal.formatted()).monospacedDigit()
                         }.foregroundStyle(.white.opacity(0.7))
@@ -51,13 +51,13 @@ struct StepDashboardView: View {
                     }.padding(18).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22))
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
-                            Text("SENASTE 7 DAGAR").font(.caption.weight(.bold)).tracking(1.5)
+                            Text("LAST 7 DAYS").font(.caption.weight(.bold)).tracking(1.5)
                             Spacer()
-                            Text("\(steps.weekSteps.reduce(0) { $0 + $1.steps }.formatted()) steg")
+                            Text("\(steps.weekSteps.reduce(0) { $0 + $1.steps }.formatted()) steps")
                                 .font(.caption).foregroundStyle(.white.opacity(0.65))
                         }
                         if steps.weekSteps.isEmpty {
-                            Text("Din veckohistorik visas här när Apple Hälsa har anslutits.")
+                            Text("Your 7-day history will appear here once Apple Health is connected.")
                                 .font(.subheadline).foregroundStyle(.white.opacity(0.55))
                                 .frame(maxWidth: .infinity, minHeight: 110, alignment: .center)
                         } else {
@@ -82,7 +82,7 @@ struct StepDashboardView: View {
                     .padding(18)
                     .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22))
                     Button { Task { await steps.requestAccess() } } label: {
-                        Label("Anslut Apple Hälsa", systemImage: "heart.text.square")
+                        Label("Connect Apple Health", systemImage: "heart.text.square")
                             .font(.headline).frame(maxWidth: .infinity).padding()
                             .background(Color(red: 0.04, green: 0.78, blue: 0.98), in: RoundedRectangle(cornerRadius: 18))
                             .foregroundStyle(.black)
