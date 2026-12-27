@@ -21,7 +21,9 @@ jobs:
         run: xcodegen generate
       - name: List schemes
         run: xcodebuild -list -project Steg.xcodeproj
-      - name: Build iPhone app
+      - name: Build iPhone app with embedded Watch app
         run: xcodebuild -project Steg.xcodeproj -scheme Steg -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
-      - name: Build Watch app
+      - name: Build Watch app and complication extension
         run: xcodebuild -project Steg.xcodeproj -scheme StegWatch -sdk watchsimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+      - name: Build complication extension scheme
+        run: xcodebuild -project Steg.xcodeproj -scheme StegComplications -sdk watchsimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
